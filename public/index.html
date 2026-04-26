@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recto - Electronics Shop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #020408; color: #fff; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #00d4ff44; border-radius: 3px; }
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; animation: orbFloat 10s ease-in-out infinite; }
+    .orb1 { width:500px; height:500px; background: radial-gradient(circle, #00d4ff12, transparent 70%); top:-200px; left:-150px; }
+    .orb2 { width:400px; height:400px; background: radial-gradient(circle, #7b2ff712, transparent 70%); bottom:-150px; right:-100px; animation-delay:-5s; }
+    @keyframes orbFloat { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,30px)} }
+    nav { display:flex; justify-content:space-between; align-items:center; padding:1rem 2.5rem; background:rgba(255,255,255,0.03); backdrop-filter:blur(20px); border-bottom:1px solid rgba(0,212,255,0.12); position:sticky; top:0; z-index:1000; }
+    .logo { font-size:1.9rem; font-weight:800; background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:3px; cursor:pointer; }
+    .nav-links a { color:#aaa; text-decoration:none; margin-left:24px; font-size:14px; cursor:pointer; transition:color 0.3s; }
+    .nav-links a:hover { color:#00d4ff; }
+    .cart-btn { background:linear-gradient(135deg,#00d4ff,#0099bb); color:#000; border:none; padding:9px 20px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 0 20px #00d4ff44; position:relative; }
+    .cart-count { position:absolute; top:-6px; right:-6px; background:#ff4757; color:#fff; font-size:10px; font-weight:800; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .page { display:none; position:relative; z-index:1; }
+    .page.active { display:block; }
+    .hero { text-align:center; padding:6rem 2rem 4rem; animation:fadeUp 0.8s ease both; }
+    .hero-badge { display:inline-block; background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.3); color:#00d4ff; padding:6px 18px; border-radius:999px; font-size:13px; margin-bottom:1.5rem; }
+    .hero h1 { font-size:3.2rem; font-weight:800; line-height:1.15; }
+    .grad { background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero p { color:#888; font-size:1.05rem; margin:1.2rem auto 2.5rem; max-width:520px; line-height:1.7; }
+    .hero-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    .btn-primary { background:linear-gradient(135deg,#00d4ff,#7b2ff7); color:#fff; border:none; padding:14px 32px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 0 30px #00d4ff33; transition:all 0.3s; }
+    .btn-primary:hover { box-shadow:0 0 50px #00d4ff55; transform:translateY(-2px); }
+    .btn-outline { background:transparent; color:#00d4ff; border:1.5px solid rgba(0,212,255,0.4); padding:14px 32px; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.3s; }
+    .btn-outline:hover { background:rgba(0,212,255,0.1); transform:translateY(-2px); }
+    .stats-bar { display:flex; justify-content:center; gap:3rem; padding:2rem; flex-wrap:wrap; background:rgba(255,255,255,0.02); border-top:1px solid rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.05); }
+    .stat { text-align:center; }
+    .stat-num { font-size:1.8rem; font-weight:800; background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-label { font-size:12px; color:#666; margin-top:2px; }
+    .section { padding:4rem 2.5rem; }
+    .section-title { font-size:1.6rem; font-weight:700; margin-bottom:0.4rem; }
+    .section-sub { color:#666; font-size:0.9rem; margin-bottom:2rem; }
+    .products { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px; }
+    .prod-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:16px; overflow:hidden; backdrop-filter:blur(10px); transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); cursor:pointer; }
+    .prod-card:hover { transform:translateY(-12px) rotateX(4deg); border-color:rgba(0,212,255,0.4); box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(0,212,255,0.12); }
+    .prod-img { width:100%; height:160px; display:flex; align-items:center; justify-content:center; font-size:4rem; background:rgba(0,212,255,0.05); border-bottom:1px solid rgba(255,255,255,0.05); }
+    .prod-body { padding:14px; }
+    .prod-badge { display:inline-block; background:rgba(0,212,255,0.15); color:#00d4ff; font-size:11px; padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+    .prod-name { font-size:15px; font-weight:600; }
+    .prod-type { font-size:12px; color:#666; margin-top:3px; }
+    .prod-footer { display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+    .prod-price { font-size:17px; font-weight:800; background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .prod-btn { background:linear-gradient(135deg,#00d4ff,#0099bb); color:#000; border:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.3s; }
+    .prod-btn:hover { box-shadow:0 0 20px #00d4ff66; transform:scale(1.05); }
+    .loading { text-align:center; padding:3rem; color:#555; font-size:1.1rem; }
+    .auth-page { max-width:420px; margin:4rem auto; padding:2rem; animation:fadeUp 0.5s ease both; }
+    .auth-page h1 { font-size:1.8rem; font-weight:800; margin-bottom:0.5rem; }
+    .auth-page p { color:#888; margin-bottom:2rem; }
+    .form-group { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+    .form-group label { font-size:13px; color:#aaa; font-weight:500; }
+    .form-group input { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:12px 14px; color:#fff; font-size:14px; outline:none; transition:all 0.3s; }
+    .form-group input:focus { border-color:#00d4ff; box-shadow:0 0 15px #00d4ff22; }
+    .auth-btn { width:100%; background:linear-gradient(135deg,#00d4ff,#7b2ff7); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; transition:all 0.3s; margin-top:8px; }
+    .auth-btn:hover { box-shadow:0 0 40px #00d4ff44; transform:translateY(-2px); }
+    .auth-switch { text-align:center; margin-top:1.5rem; color:#888; font-size:14px; }
+    .auth-switch span { color:#00d4ff; cursor:pointer; }
+    .cart-page { padding:3rem 2.5rem; animation:fadeUp 0.5s ease both; }
+    .cart-page h1 { font-size:1.8rem; font-weight:800; margin-bottom:2rem; }
+    .cart-empty { text-align:center; padding:4rem; color:#555; }
+    .cart-items { display:flex; flex-direction:column; gap:14px; margin-bottom:2rem; }
+    .cart-item { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:14px 18px; }
+    .cart-item-icon { font-size:2.5rem; width:56px; text-align:center; }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-size:15px; font-weight:600; }
+    .cart-item-type { font-size:12px; color:#666; margin-top:2px; }
+    .cart-item-price { font-size:16px; font-weight:700; background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .qty-controls { display:flex; align-items:center; gap:8px; }
+    .qty-btn { width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .qty-num { font-size:15px; font-weight:600; min-width:24px; text-align:center; }
+    .remove-btn { background:transparent; border:none; color:#ff4757; font-size:18px; cursor:pointer; }
+    .cart-summary { background:rgba(255,255,255,0.03); border:1px solid rgba(0,212,255,0.15); border-radius:16px; padding:1.5rem 2rem; max-width:400px; margin-left:auto; }
+    .summary-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14px; color:#aaa; }
+    .summary-total { display:flex; justify-content:space-between; padding:14px 0 0; margin-top:8px; border-top:1px solid rgba(255,255,255,0.07); font-size:18px; font-weight:800; }
+    .checkout-btn { width:100%; margin-top:1.2rem; background:linear-gradient(135deg,#00d4ff,#7b2ff7); color:#fff; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; transition:all 0.3s; }
+    .toast { position:fixed; bottom:2rem; right:2rem; background:rgba(0,212,255,0.15); border:1px solid rgba(0,212,255,0.3); color:#00d4ff; padding:12px 20px; border-radius:12px; font-size:14px; font-weight:500; backdrop-filter:blur(20px); z-index:9999; transform:translateY(100px); opacity:0; transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .user-btn { background:rgba(0,212,255,0.1); color:#00d4ff; border:1px solid rgba(0,212,255,0.3); padding:8px 16px; border-radius:10px; font-size:13px; cursor:pointer; }
+    .offer-banner { background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(123,47,247,0.08)); border:1px solid rgba(0,212,255,0.2); border-radius:20px; padding:3rem; text-align:center; }
+    .offer-banner h2 { font-size:2rem; font-weight:800; background:linear-gradient(90deg,#00d4ff,#7b2ff7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .offer-banner p { color:#888; margin:0.6rem 0 1.8rem; }
+    .offer-code { display:inline-block; background:linear-gradient(135deg,#00d4ff,#7b2ff7); color:#fff; padding:12px 32px; border-radius:999px; font-size:1.1rem; font-weight:800; letter-spacing:4px; box-shadow:0 0 40px #00d4ff44; }
+    .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; }
+    .feat-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:1.8rem 1.4rem; text-align:center; transition:all 0.3s; }
+    .feat-card:hover { border-color:rgba(0,212,255,0.3); transform:translateY(-5px); }
+    .feat-icon { font-size:2.2rem; margin-bottom:14px; }
+    .feat-title { font-size:14px; font-weight:600; margin-bottom:8px; }
+    .feat-desc { font-size:12px; color:#666; line-height:1.6; }
+    footer { background:rgba(255,255,255,0.02); border-top:1px solid rgba(255,255,255,0.06); padding:2.5rem 2rem; text-align:center; }
+    .footer-links { display:flex; gap:24px; justify-content:center; margin-bottom:1rem; flex-wrap:wrap; }
+    .footer-links a { font-size:13px; color:#555; text-decoration:none; cursor:pointer; }
+    .footer-links a:hover { color:#00d4ff; }
+    footer p { font-size:13px; color:#333; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @media(max-width:768px) { .hero h1{font-size:2.2rem} .section{padding:3rem 1.5rem} nav{padding:1rem 1.5rem} .nav-links{display:none} }
+  </style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<nav>
+  <div class="logo" onclick="showPage('home')">RECTO</div>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Shop</a>
+    <a onclick="showPage('cart')">Cart</a>
+    <a onclick="showPage('login')">Login</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span id="userDisplay"></span>
+    <button class="cart-btn" onclick="showPage('cart')">Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-badge">New arrivals just dropped</div>
+    <h1>Next-gen electronics<br><span class="grad">at your fingertips</span></h1>
+    <p>Shop the latest phones, laptops, gadgets and more at unbeatable prices.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Shop now</button>
+      <button class="btn-outline" onclick="showPage('login')">Login</button>
+    </div>
+  </section>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">10K+</div><div class="stat-label">Happy customers</div></div>
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Products</div></div>
+    <div class="stat"><div class="stat-num">4.9 star</div><div class="stat-label">Avg rating</div></div>
+    <div class="stat"><div class="stat-num">24hr</div><div class="stat-label">Fast delivery</div></div>
+  </div>
+  <section class="section" id="products-section">
+    <div class="section-title">Trending <span class="grad">products</span></div>
+    <div class="section-sub">Live from database</div>
+    <div class="products" id="productGrid"><div class="loading">Loading products...</div></div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="offer-banner">
+      <h2>Flash sale - up to 40% off</h2>
+      <p>Limited time offer. Use code at checkout.</p>
+      <div class="offer-code">RECTO40</div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="section-title">Why choose <span class="grad">Recto?</span></div>
+    <div class="section-sub">We deliver more than just products</div>
+    <div class="features">
+      <div class="feat-card"><div class="feat-icon">🚚</div><div class="feat-title">Free delivery</div><div class="feat-desc">On orders above 999</div></div>
+      <div class="feat-card"><div class="feat-icon">🔧</div><div class="feat-title">1 year warranty</div><div class="feat-desc">On all electronics</div></div>
+      <div class="feat-card"><div class="feat-icon">🔒</div><div class="feat-title">Secure payment</div><div class="feat-desc">UPI, cards, EMI</div></div>
+      <div class="feat-card"><div class="feat-icon">↩️</div><div class="feat-title">Easy returns</div><div class="feat-desc">10-day return policy</div></div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Shop</a>
+      <a onclick="showPage('login')">Login</a>
+      <a onclick="showPage('signup')">Signup</a>
+    </div>
+    <p>2026 Recto Electronics. Made in Tamil Nadu</p>
+  </footer>
+</div>
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <h1>Welcome <span class="grad">back</span></h1>
+    <p>Login to your Recto account</p>
+    <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Your password"/></div>
+    <button class="auth-btn" onclick="login()">Login</button>
+    <div class="auth-switch">No account? <span onclick="showPage('signup')">Sign up</span></div>
+  </div>
+</div>
+<!-- SIGNUP -->
+<div class="page" id="page-signup">
+  <div class="auth-page">
+    <h1>Create <span class="grad">account</span></h1>
+    <p>Join Recto today</p>
+    <div class="form-group"><label>Name</label><input type="text" id="signupName" placeholder="Your name"/></div>
+    <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="signupPass" placeholder="Create password"/></div>
+    <button class="auth-btn" onclick="signup()">Create account</button>
+    <div class="auth-switch">Already have account? <span onclick="showPage('login')">Login</span></div>
+  </div>
+</div>
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <h1>Your <span class="grad">Cart</span></h1>
+    <div id="cartContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  let cart = [];
+  let token = localStorage.getItem('token');
+  let user = JSON.parse(localStorage.getItem('user') || 'null');
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'cart') renderCart();
+    if (name === 'home') loadProducts();
+    updateUserDisplay();
+  }
+
+  function updateUserDisplay() {
+    const el = document.getElementById('userDisplay');
+    if (user) {
+      el.innerHTML = '<button class="user-btn" onclick="logout()">Hi ' + user.name.split(' ')[0] + ' | Logout</button>';
+    } else {
+      el.innerHTML = '<button class="user-btn" onclick="showPage(\'login\')">Login</button>';
+    }
+  }
+
+  async function loadProducts() {
+    try {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+      const grid = document.getElementById('productGrid');
+      if (products.length === 0) {
+        grid.innerHTML = '<div class="loading">No products found</div>';
+        return;
+      }
+      grid.innerHTML = products.map(p => `
+        <div class="prod-card">
+          <div class="prod-img">${p.icon || '📦'}</div>
+          <div class="prod-body">
+            <div class="prod-badge">${p.badge || 'New'}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-type">${p.type}</div>
+            <div class="prod-footer">
+              <div class="prod-price">Rs ${p.price.toLocaleString('en-IN')}</div>
+              <button class="prod-btn" onclick="addToCart('${p._id}','${p.name}','${p.type}',${p.price},'${p.icon || '📦'}')">Add +</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch(err) {
+      document.getElementById('productGrid').innerHTML = '<div class="loading">Failed to load</div>';
+    }
+  }
+
+  function addToCart(id, name, type, price, icon) {
+    const existing = cart.find(x => x.id === id);
+    if (existing) { existing.qty++; }
+    else { cart.push({ id, name, type, price, icon, qty: 1 }); }
+    document.getElementById('cartCount').textContent = cart.reduce((a,b) => a + b.qty, 0);
+    showToast(icon + ' ' + name + ' added!');
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartContent');
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="cart-empty"><div style="font-size:3rem">🛒</div><p style="margin-top:1rem">Cart is empty!</p><br><button class="btn-primary" onclick="showPage(\'home\')">Shop now</button></div>';
+      return;
+    }
+    const subtotal = cart.reduce((a,b) => a + b.price * b.qty, 0);
+    const delivery = subtotal >= 999 ? 0 : 99;
+    const total = subtotal + delivery;
+    container.innerHTML = `
+      <div class="cart-items">
+        ${cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-icon">${item.icon}</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-type">${item.type}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${item.id}',-1)">-</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+            </div>
+            <div class="cart-item-price">Rs ${(item.price * item.qty).toLocaleString('en-IN')}</div>
+            <button class="remove-btn" onclick="removeFromCart('${item.id}')">🗑</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="cart-summary">
+        <div class="summary-row"><span>Subtotal</span><span>Rs ${subtotal.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>${delivery === 0 ? 'Free' : 'Rs ' + delivery}</span></div>
+        <div class="summary-total"><span>Total</span><span>Rs ${total.toLocaleString('en-IN')}</span></div>
+        <button class="checkout-btn" onclick="checkout(${total})">Proceed to checkout</button>
+      </div>
+    `;
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(x => x.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+    document.getElementById('cartCount').textContent = cart.reduce((a,b) => a + b.qty, 0);
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(x => x.id !== id);
+    document.getElementById('cartCount').textContent = cart.reduce((a,b) => a + b.qty, 0);
+    renderCart();
+    showToast('Item removed');
+  }
+
+  async function checkout(total) {
+    if (!token) { showToast('Please login first!'); showPage('login'); return; }
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ items: cart, totalAmount: total, address: 'Sivakasi, Tamil Nadu' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        cart = [];
+        document.getElementById('cartCount').textContent = 0;
+        showToast('Order placed successfully!');
+        setTimeout(() => showPage('home'), 1500);
+      } else {
+        showToast(data.message || 'Order failed');
+      }
+    } catch(err) {
+      showToast('Order failed');
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    if (!email || !pass) { showToast('Fill all fields!'); return; }
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pass })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        token = data.token; user = data.user;
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+        showToast('Welcome back ' + user.name);
+        showPage('home');
+      } else {
+        showToast(data.message || 'Login failed');
+      }
+    } catch(err) { showToast('Login failed'); }
+  }
+
+  async function signup() {
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const pass = document.getElementById('signupPass').value.trim();
+    if (!name || !email || !pass) { showToast('Fill all fields!'); return; }
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password: pass })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        token = data.token; user = data.user;
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+        showToast('Welcome ' + user.name);
+        showPage('home');
+      } else {
+        showToast(data.message || 'Signup failed');
+      }
+    } catch(err) { showToast('Signup failed'); }
+  }
+
+  function logout() {
+    token = null; user = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    showToast('Logged out!');
+    updateUserDisplay();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  loadProducts();
+  updateUserDisplay();
+</script>
+</body>
+</html>
